@@ -2,7 +2,7 @@
 
 import { constructError, floorDate, isBetween } from "~/lib/utils";
 
-import Cerebras from "@cerebras/cerebras_cloud_sdk";
+import Groq from "groq-sdk";
 import { Day } from "./types/day";
 import DayJS from "dayjs";
 import { auth } from "@clerk/nextjs/server";
@@ -12,21 +12,23 @@ import { eq } from "drizzle-orm";
 import toJSON from "zod-to-json-schema";
 import { z } from "zod";
 
-const cerebras = new Cerebras();
+const groq = new Groq({
+	apiKey: process.env.GROK_API_KEY
+});
 
-const askCerebras = async <T>({ schema, prompt, system }: {
+const askGroq = async <T>({ schema, prompt, system }: {
 	schema: z.ZodSchema<T>;
 	prompt: string;
 	system: string;
 }) => {
 	try {
-		const { choices } = await cerebras.chat.completions.create({
-			model: "gpt-oss-120b",
+		const { choices } = await groq.chat.completions.create({
+			model: "qwen/qwen3.8-27b",
 			messages: [
 				{ role: "system", content: system },
 				{ role: "user", content: prompt }
 			],
-			reasoning_effort: "low",
+			reasoning_effort: "none",
 			response_format: {
 				type: "json_schema",
 				json_schema: {
@@ -61,7 +63,7 @@ export const estimateSeverity = async (input: string): Promise<{
 	if (!userId) return constructError("Unauthorized");
 	if (!isBetween(input.length, 1, 256)) return constructError("Invalid input");
 
-	const { rating } = await askCerebras({
+	const { rating } = await askGroq({
 		schema: z.object({
 			rating: z.number().min(0).max(10).int().describe("The estimated severity rating")
 		}),
@@ -98,7 +100,7 @@ export const setToday = async (options: Exclude<Day, "symptoms">, timezone: stri
 		if (!isBetween(timezone.length, 1, 100)) return constructError("Invalid timezone");
 		const day = floorDate(DayJS(options.date).unix(), timezone);
 
-		const { foods } = await askCerebras({
+		const { foods } = await askGroq({
 			schema: z.object({
 				foods: z.array(z.object({
 					type: z.enum([
@@ -196,7 +198,7 @@ export const getAll = async (): Promise<{
 		}[] = [];
 
 		if (data.length >= 14) {
-			triggers = (await askCerebras({
+			triggers = (await askGroq({
 				schema: z.object({
 					triggers: z.array(z.object({
 						type: z.enum([

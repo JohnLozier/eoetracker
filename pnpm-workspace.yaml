@@ -1,9 +1,5 @@
-ignoredBuiltDependencies:
-  - bufferutil
-
-onlyBuiltDependencies:
-  - '@clerk/shared'
-  - '@tailwindcss/oxide'
-  - '@vercel/speed-insights'
-  - esbuild
-  - sharp
+allowBuilds:
+  "@clerk/shared": true
+  bufferutil: true
+  esbuild: true
+  sharp: true

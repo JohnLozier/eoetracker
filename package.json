@@ -9,7 +9,6 @@
 		"db:studio": "drizzle-kit studio"
 	},
 	"dependencies": {
-		"@cerebras/cerebras_cloud_sdk": "^1.59.0",
 		"@clerk/nextjs": "^6.36.1",
 		"@neondatabase/serverless": "^1.0.2",
 		"@radix-ui/react-select": "^2.2.6",
@@ -22,6 +21,7 @@
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"dayjs": "^1.11.19",
+		"groq-sdk": "^1.6.0",
 		"lucide-react": "^0.556.0",
 		"next": "16.0.8",
 		"react": "19.2.1",
